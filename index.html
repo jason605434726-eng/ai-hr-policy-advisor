@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 员工政策顾问 · 青岚科技</title>
+<style>
+  :root{
+    --ink:#1B2A4A; --ink-soft:#3A4A66; --muted:#6B7585;
+    --paper:#EAEEF3; --surface:#FFFFFF; --line:#DCE2EA;
+    --brass:#A9792E; --brass-soft:#F6EFDF;
+    --warn:#B14A30; --warn-soft:#FBEDE8;
+    --serif: Georgia,"Songti SC","STSongti","SimSun",serif;
+    --sans: -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans); color:var(--ink); background:var(--paper);
+    -webkit-font-smoothing:antialiased; line-height:1.65;
+    display:flex; justify-content:center;
+  }
+  .app{
+    width:100%; max-width:880px; height:100vh; display:flex; flex-direction:column;
+    background:var(--surface); border-left:1px solid var(--line); border-right:1px solid var(--line);
+  }
+  /* —— 顶栏 —— */
+  header{
+    padding:22px 28px 18px; border-bottom:1px solid var(--line);
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+  }
+  .brand{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .seal{
+    font-family:var(--serif); font-size:13px; letter-spacing:.18em; color:var(--brass);
+    border:1px solid var(--brass); padding:2px 8px; border-radius:2px; align-self:center;
+  }
+  h1{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:.01em}
+  .sub{font-size:13px; color:var(--muted); margin-top:3px}
+  .src-chip{
+    font-size:12px; color:var(--ink-soft); background:var(--paper);
+    border:1px solid var(--line); border-radius:999px; padding:5px 11px; white-space:nowrap; cursor:pointer;
+    transition:background .15s;
+  }
+  .src-chip:hover{background:#E0E6EE}
+  /* —— 对话区 —— */
+  .stream{flex:1; overflow-y:auto; padding:24px 28px; display:flex; flex-direction:column; gap:18px}
+  .msg{display:flex; animation:rise .28s ease both}
+  @keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .msg.user{justify-content:flex-end}
+  .bubble-user{
+    background:var(--ink); color:#fff; padding:11px 16px; border-radius:14px 14px 4px 14px;
+    max-width:78%; font-size:15px;
+  }
+  /* 回答卡片 */
+  .card{
+    max-width:88%; background:var(--surface); border:1px solid var(--line);
+    border-left:4px solid var(--brass); border-radius:4px 12px 12px 12px;
+    padding:15px 18px 14px; box-shadow:0 1px 2px rgba(27,42,74,.04);
+  }
+  .card .tag{
+    font-family:var(--serif); font-size:12px; color:var(--brass);
+    letter-spacing:.14em; margin-bottom:6px;
+  }
+  .card .body{font-size:15px; color:var(--ink-soft)}
+  .cite{
+    margin-top:12px; padding:9px 12px; background:var(--brass-soft);
+    border-radius:4px; font-size:13px; color:#7d5a1f; display:flex; gap:8px; align-items:flex-start;
+  }
+  .cite svg{flex:none; margin-top:2px}
+  .related{margin-top:9px; font-size:13px; color:var(--muted)}
+  .related b{color:var(--ink-soft); font-weight:600}
+  /* 回退卡片 */
+  .card.fallback{border-left-color:var(--warn); border-radius:4px 12px 12px 12px}
+  .card.fallback .tag{color:var(--warn)}
+  .card.fallback .body{color:#8a3d28}
+  .hr-link{
+    display:inline-flex; align-items:center; gap:6px; margin-top:11px; font-size:13px;
+    color:var(--warn); text-decoration:none; border:1px solid var(--warn);
+    padding:5px 11px; border-radius:4px; background:var(--warn-soft);
+  }
+  /* 打字指示 */
+  .dots{display:inline-flex; gap:4px; padding:4px 2px}
+  .dots i{width:6px; height:6px; border-radius:50%; background:var(--muted); animation:blink 1.2s infinite}
+  .dots i:nth-child(2){animation-delay:.2s} .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25} 30%{opacity:1}}
+  /* —— 建议问题 —— */
+  .suggest{display:flex; flex-wrap:wrap; gap:8px; margin-top:2px}
+  .suggest .q{
+    font-size:13px; color:var(--ink-soft); background:var(--surface);
+    border:1px solid var(--line); border-radius:999px; padding:7px 13px; cursor:pointer; transition:all .15s;
+  }
+  .suggest .q:hover{border-color:var(--brass); color:var(--brass)}
+  /* —— 输入区 —— */
+  .composer{border-top:1px solid var(--line); padding:14px 20px 18px; background:var(--surface)}
+  .inwrap{display:flex; gap:10px; align-items:flex-end; border:1px solid var(--line); border-radius:14px; padding:8px 8px 8px 14px; transition:border-color .15s}
+  .inwrap:focus-within{border-color:var(--ink)}
+  textarea{
+    flex:1; border:0; outline:0; resize:none; font-family:var(--sans); font-size:15px;
+    line-height:1.5; max-height:120px; color:var(--ink); background:transparent;
+  }
+  .send{
+    flex:none; width:38px; height:38px; border:0; border-radius:10px; background:var(--ink);
+    color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:opacity .15s;
+  }
+  .send:disabled{opacity:.35; cursor:default}
+  .foot{margin-top:8px; font-size:11.5px; color:var(--muted); text-align:center}
+  /* —— 手册抽屉 —— */
+  .scrim{position:fixed; inset:0; background:rgba(27,42,74,.4); display:none; z-index:10}
+  .scrim.open{display:block}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(440px,92vw); background:var(--surface);
+    transform:translateX(100%); transition:transform .26s ease; z-index:11; display:flex; flex-direction:column;
+    box-shadow:-8px 0 30px rgba(27,42,74,.12);
+  }
+  .drawer.open{transform:none}
+  .drawer h2{font-family:var(--serif); font-size:18px; padding:20px 22px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center}
+  .drawer h2 button{border:0; background:none; font-size:22px; color:var(--muted); cursor:pointer; line-height:1}
+  .clause-list{overflow-y:auto; padding:8px 22px 28px}
+  .clause{padding:14px 0; border-bottom:1px solid var(--line)}
+  .clause:last-child{border-bottom:0}
+  .clause .cid{font-family:var(--serif); font-size:12px; color:var(--brass); letter-spacing:.1em}
+  .clause .ct{font-weight:600; font-size:14.5px; margin:3px 0 5px}
+  .clause .cc{font-size:13.5px; color:var(--muted); line-height:1.6}
+  @media(max-width:560px){
+    header{padding:16px 18px} .stream{padding:18px} h1{font-size:20px}
+    .composer{padding:12px 14px 16px}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="seal">青岚 · HR</span>
+        <div>
+          <h1>AI 员工政策顾问</h1>
+          <div class="sub">用大白话问，凡答必有出处——所有回答均检索自员工手册原文。</div>
+        </div>
+      </div>
+      <div class="src-chip" id="openDrawer">📖 查看员工手册</div>
+    </header>
+
+    <div class="stream" id="stream"></div>
+
+    <div class="composer">
+      <div class="inwrap">
+        <textarea id="input" rows="1" placeholder="例如：我一年有多少天年假？"></textarea>
+        <button class="send" id="send" title="发送" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12l16-8-6 8 6 8-16-8z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="foot">演示应用 · 内容为虚构示例数据，不构成正式 HR 答复</div>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer">
+    <h2><span id="hbTitle">员工手册</span><button id="closeDrawer">×</button></h2>
+    <div class="clause-list" id="clauseList"></div>
+  </aside>
+
+<script>
+/*__CORE_JS__*/
+</script>
+<script>
+(function(){
+  var PA = window.PolicyAdvisor;
+  var stream = document.getElementById('stream');
+  var input  = document.getElementById('input');
+  var sendBtn= document.getElementById('send');
+
+  function el(html){var d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild;}
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function scrollDown(){stream.scrollTop = stream.scrollHeight;}
+
+  function addUser(text){
+    stream.appendChild(el('<div class="msg user"><div class="bubble-user">'+esc(text)+'</div></div>'));
+    scrollDown();
+  }
+
+  function renderAnswer(r){
+    if(!r.matched){
+      var hr = '<a class="hr-link" href="mailto:hr@qinglan.example">✉ 联系 HR</a>';
+      return '<div class="msg"><div class="card fallback"><div class="tag">提示</div>'
+        + '<div class="body">'+esc(r.text)+'</div>'+hr+'</div></div>';
+    }
+    var seal = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" fill="#A9792E"/></svg>';
+    var related = '';
+    if(r.related && r.related.length){
+      related = '<div class="related"><b>相关条款：</b>第 '+esc(r.related[0].id)+' 条《'+esc(r.related[0].title)+'》</div>';
+    }
+    return '<div class="msg"><div class="card"><div class="tag">答</div>'
+      + '<div class="body">'+esc(r.text)+'</div>'
+      + related
+      + '<div class="cite">'+seal+'<span>'+esc(r.citation)+'</span></div>'
+      + '</div></div>';
+  }
+
+  function typing(){
+    var node = el('<div class="msg"><div class="card"><div class="dots"><i></i><i></i><i></i></div></div></div>');
+    stream.appendChild(node); scrollDown(); return node;
+  }
+
+  function ask(text){
+    text = (text||'').trim(); if(!text) return;
+    addUser(text);
+    input.value=''; autosize(); toggleSend();
+    var t = typing();
+    setTimeout(function(){
+      var r = PA.answer(text);
+      t.parentNode.removeChild(t);
+      stream.appendChild(el(renderAnswer(r)));
+      scrollDown();
+    }, 480);
+  }
+
+  function suggestBlock(){
+    var qs = ['试用期多久能转正？','我一年有多少天年假？','加班费怎么算？','报销流程是怎样的？','工资几号发？'];
+    var chips = qs.map(function(q){return '<div class="q">'+q+'</div>';}).join('');
+    var node = el('<div class="msg"><div class="card" style="border-left-color:var(--ink)">'
+      +'<div class="tag" style="color:var(--ink-soft)">你好，我是青岚 HR 政策顾问</div>'
+      +'<div class="body">关于考勤、休假、薪酬、报销、离职等政策，尽管问我。试试下面的问题：</div>'
+      +'<div class="suggest">'+chips+'</div></div></div>');
+    node.querySelectorAll('.q').forEach(function(c){
+      c.addEventListener('click', function(){ ask(c.textContent); });
+    });
+    stream.appendChild(node); scrollDown();
+  }
+
+  /* 输入交互 */
+  function autosize(){ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,120)+'px'; }
+  function toggleSend(){ sendBtn.disabled = !input.value.trim(); }
+  input.addEventListener('input', function(){ autosize(); toggleSend(); });
+  input.addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); ask(input.value); }
+  });
+  sendBtn.addEventListener('click', function(){ ask(input.value); });
+
+  /* 手册抽屉 */
+  var drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim');
+  document.getElementById('hbTitle').textContent = PA.HANDBOOK.title+' · '+PA.HANDBOOK.version;
+  var list=document.getElementById('clauseList');
+  PA.HANDBOOK.clauses.forEach(function(c){
+    list.appendChild(el('<div class="clause"><div class="cid">第 '+c.id+' 条 · '+esc(c.category)+'</div>'
+      +'<div class="ct">'+esc(c.title)+'</div><div class="cc">'+esc(c.content)+'</div></div>'));
+  });
+  function openD(){drawer.classList.add('open'); scrim.classList.add('open');}
+  function closeD(){drawer.classList.remove('open'); scrim.classList.remove('open');}
+  document.getElementById('openDrawer').addEventListener('click', openD);
+  document.getElementById('closeDrawer').addEventListener('click', closeD);
+  scrim.addEventListener('click', closeD);
+
+  suggestBlock();
+})();
+</script>
+</body>
+</html>

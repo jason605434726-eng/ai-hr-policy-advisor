@@ -1,0 +1,7 @@
+{
+  "name": "ai-hr-policy-advisor",
+  "version": "1.0.0",
+  "description": "简版 AI 员工政策顾问 Demo（检索式，绝不编造，凡答必引用员工手册）",
+  "scripts": { "test": "node test.js", "start": "npx --yes serve ." },
+  "license": "MIT"
+}
